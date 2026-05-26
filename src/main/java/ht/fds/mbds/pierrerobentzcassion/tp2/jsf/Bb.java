@@ -2,6 +2,7 @@ package ht.fds.mbds.pierrerobentzcassion.tp2.jsf;
 
 
 import ht.fds.mbds.pierrerobentzcassion.tp2.llm.LlmClient;
+import ht.fds.mbds.pierrerobentzcassion.tp2.llm.TokenAccumulator;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.model.SelectItem;
@@ -24,6 +25,13 @@ public class Bb implements Serializable {
 
     @Inject
     private LlmClient llmClient;
+
+    /**
+     * Accumulateur de tokens partagé sur toute la session HTTP.
+     * Même instance que celle injectée dans LlmClient.
+     */
+    @Inject
+    private TokenAccumulator tokenAccumulator;
 
     /**
      * Rôle "système" que l'on attribuera plus tard à un LLM.
@@ -141,11 +149,6 @@ public class Bb implements Serializable {
     }
 
     /**
-     * Implementation du nouveau traitement pour le bouton "Nouveau chat" : réinitialiser la conversation et les autres champs.
-     * 
-     */
-
-    /**
      * Pour un nouveau chat.
      * Termine la portée view en retournant "index" (la page index.xhtml sera affichée après le traitement
      * effectué pour construire la réponse) et pas null. null aurait indiqué de rester dans la même page (index.xhtml)
@@ -156,6 +159,13 @@ public class Bb implements Serializable {
      */
     public String nouveauChat() {
         return "index";
+    }
+
+    /**
+     * Propriété read-only exposée à la page JSF : total des tokens consommés depuis le début de la session.
+     */
+    public int getTotalTokens() {
+        return tokenAccumulator.getTotalTokens();
     }
 
     /**
